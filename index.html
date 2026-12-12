@@ -284,8 +284,8 @@ $('pause').onclick=toggle;document.addEventListener('visibilitychange',()=>{if(d
 function start(fresh){if(fresh){score=leg=0}else{leg++;city=(city+1)%6}
 mode='run';panel('',false);$('pause').textContent='Ⅱ';$('pause').ariaLabel='Pause';action='';remaining=0;deck=['jump','duck','swerve'];pools={};d=y=v=jumps=inv=stars=elapsed=combo=0;bonus=0;items=[];particles=[];spawn=1.6;time=30;clock=42;calm=3;roundQ=0;errand=flash='';away=false;ttl=0;section(0);if(fresh){
 mode='intro';$('pause').style.visibility='hidden';$('stats').innerHTML=$('tip').textContent=''
-panel('<small>HOME • 42 SECONDS TO BOARD</small><strong>“I’m ready!”</strong>Karin, 20 minutes ago.<br>Dodge Theo’s toys. Get to '+routes[city][0]+' Airport.<br><small>MOVE WHEN A BUTTON LIGHTS UP</small>')
-p.append(button('RUN TO THE DOOR ▶',()=>section(0),'go'))}}
+panel('<small>STAGE 1 OF 3 • HOME</small><strong>Get to the front door!</strong>Dodge Theo’s toys, then pick a ride to '+routes[city][0]+' Airport.<br><br>Tap the button that lights up.<small>42s ON THE GAME CLOCK</small>')
+p.append(button('START RUN ▶',()=>section(0),'go'))}}
 let q,answerTime,reverse
 let calm=3,errand='',due=0,away=false,flash='',ttl=0,roundQ=0
 const prompts={
