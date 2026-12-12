@@ -60,9 +60,10 @@ function pick(car){if(mode!=='choose')return;uber=car;if(car)clock+=3;else score
 function section(n){
 stage=n;mode='run';panel('',false);$('pause').style.visibility='visible'
 action='';touch=null;d=y=v=jumps=inv=elapsed=remaining=0;items=[];particles=[];pools={}
-time=[6.5,10.5,21][n];spawn=[.48,.36,.5][n];bonus=0;$('pass').innerHTML='<span>←</span>'+(n===2?'NO THANKS!':'GRAB');packed=n===0?['Passports','Toast']:['Phone','Soother']
-deck=n===0?['grab','jump','grab','duck']:n===1?(uber?['swerve','grab','jump','duck','grab','swerve','jump']:['duck','grab','swerve','jump','grab','duck','jump']):['jump','swerve','pass','duck','jump','pass','swerve','duck','pass']
-qs=[[1.95],[4],[2.25,9.5,16.5]][n];notice=['Get past Theo’s toys!',uber?'Find your Uber!':'Catch the '+transit[city]+'!','← No thanks! for samples'][n];feedback=1.45;tone(640,.13)
+time=[8,12,24][n];spawn=[.48,.36,.5][n];bonus=0;$('pass').innerHTML='<span>←</span>'+(n===2?'NO THANKS!':'GRAB');packed=n===0?['Passports','Toast']:['Phone','Soother']
+deck=n===0?['grab','jump','grab','duck','swerve']:n===1?(uber?['swerve','grab','jump','duck','grab','swerve','jump','duck']:['duck','grab','swerve','jump','grab','duck','jump','swerve']):['jump','swerve','pass','duck','jump','pass','swerve','duck','pass']
+let transport=uber?'car':[0,1,4].includes(city)?'rail':'bus'
+qs=[[[2.3,'home']],[[2.6,transport],[8.2,'road']],[[2,'security'],[7.1,'baby'],[12.5,'coffee'],[18.6,'gate']]][n];notice=['Get past Theo’s toys!',uber?'Find your Uber!':'Catch the '+transit[city]+'!','← No thanks! for samples'][n];feedback=1.45;tone(640,.13)
 }
 function scenery(){
 let s=d*5,b=F-18,home=stage===0
@@ -138,7 +139,7 @@ box(-38,-47,76,20,navy);label('THE CIRCLE',0,-37,11,cream);box(44,-84,24,24,red)
 box(-86,-116,172,116,navy);label('SHANNON',0,-104,14,cream)
 for(let i=0;i<3;i++){box(-81,-91+i*29,162,27,glass);for(let j=0;j<3;j++)plane(-75+j*53,-81+i*29);box(-81,-92+i*29,162,2,mint)}}
 ctx.restore()
-vehicle(-102+(W+125)*ride/2.6,F+28,1.36,uber)
+vehicle(-102+(W+125)*ride/3.2,F+28,1.36,uber)
 sign(W/2,H*.18,166,R[1]+' • '+R[0].toUpperCase())
 label(sights[city],W/2,H*.18+30,10,cream)
 }
@@ -180,7 +181,7 @@ if(city!==5)for(let i=0;i<4;i++){let a=x+i*17;box(a,B-14,15,12,'#304a79');box(a,
 terminalDetail(x+33,B,C);box(x+84,B-55,43,57,'#343859');box(x+86,B-53,39,45,navy);label('FLIGHTS',x+105,B-48,7,gold)
 for(let i=0;i<7;i++){box(x+89,B-43+i*5,17,2,'#93aed7');box(x+110,B-43+i*5,10,2,i===2?red:mint)}
 box(x+148,B-54,11,60,'#50516e');box(x+150,B-53,3,59,'#9f9bbc')
-let shop=elapsed<6?'SECURITY':elapsed<16?'DUTY FREE':'COFFEE'
+let shop=elapsed<6?'SECURITY':elapsed<18?'DUTY FREE':'COFFEE'
 box(x+174,B-49,81,52,'#322c50');box(x+177,B-46,75,12,elapsed<6?'#187f8e':'#a44456');label(shop,x+215,B-40,9,cream)
 for(let i=0;i<6;i++){box(x+180+i*12,B-30,9,20,'#56567b');box(x+180+i*12,B-30,9,2,cream);box(x+182+i*12,B-20,5,10,'#c08269')}
 box(x+175,B-11,79,13,'#664566');box(x+174,B-12,81,3,'#f8b778')}
@@ -282,26 +283,39 @@ function toggle(){if(mode==='menu')return help();if(mode==='help')return menu();
 function resume(){mode=prev;if(mode==='ask')showQ();else panel('',false)}
 $('pause').onclick=toggle;document.addEventListener('visibilitychange',()=>{if(document.hidden&&['run','ask','ride'].includes(mode))toggle()})
 function start(fresh){if(fresh){score=leg=0}else{leg++;city=(city+1)%6}
-mode='run';panel('',false);$('pause').textContent='Ⅱ';$('pause').ariaLabel='Pause';action='';remaining=0;deck=['jump','duck','swerve'];pools={};d=y=v=jumps=inv=elapsed=combo=0;bonus=0;items=[];particles=[];spawn=1.6;time=30;clock=42;bagCount=stubs=0;foodDone=false;calm=3;roundQ=0;errand=flash='';away=false;ttl=0;section(0);if(fresh){
+mode='run';panel('',false);$('pause').textContent='Ⅱ';$('pause').ariaLabel='Pause';action='';remaining=0;deck=['jump','duck','swerve'];pools={};d=y=v=jumps=inv=elapsed=combo=0;bonus=0;items=[];particles=[];spawn=1.6;time=30;clock=48;bagCount=stubs=0;foodDone=false;calm=3;errand=flash='';away=false;ttl=0;section(0);if(fresh){
 mode='intro';$('pause').style.visibility='hidden';$('stats').innerHTML=$('tip').textContent=''
-panel('<small>STAGE 1 OF 3 • HOME</small><strong>Get to the front door!</strong>Dodge Theo’s toys, then pick a ride to '+routes[city][0]+' Airport.<br><br>Grab essentials for +1s. Tap the lit button.<small>42s ON THE GAME CLOCK</small>')
+panel('<small>STAGE 1 OF 3 • HOME</small><strong>Get to the front door!</strong>Dodge Theo’s toys, then pick a ride to '+routes[city][0]+' Airport.<br><br>Grab essentials for +1s. Tap the lit button.<small>48s ON THE GAME CLOCK</small>')
 p.append(button('START RUN ▶',()=>section(0),'go'))}}
 let q,answerTime,reverse
-let calm=3,errand='',due=0,away=false,flash='',ttl=0,roundQ=0
+let calm=3,errand='',due=0,away=false,flash='',ttl=0
 const prompts={
-home:[['Straighteners off?','Checked twice','Probably'],['Where’s my passport?','Front pocket','In Vienna'],['Did we lock up?','Try the handle','Trust the cat']],
-car:[['Why not the train?','Too many bags','Ask Theo'],['Is this our Uber?','Check the plate','Wave at cars'],['Did you tip him?','In the app','In buttons']],
-rail:[['Right platform?','Check the board','Follow a hat'],['Got the tickets?','On my phone','In the car']],
-bus:[['Is this our bus?','Check the route','Looks green'],['Where’s our stop?','Airport','Ask Theo']],
-baby:[['NAPPY DISASTER!','Change me','Duty free spray'],['Soother down!','Grab spare','Five-second rule'],['I’M HUNGRY!','Snack stash','Eat ticket'],['I WALK NOW!','Hold hands','Race me'],['Teddy!','Check buggy','Buy a bear']],
-gate:[['Time for the loo?','By the gate','Back upstairs'],['Which gate?','Check screens','Follow a pilot'],['Where’s Theo?','In the buggy','On LinkedIn']]
+coffee:[["Quick coffee?","Go for it","Keep running"],["Time for a latte?","Grab two","No time"],["Espresso stop?","Make it quick","Gate first"],["Is that a café?","My usual!","Eyes forward"],["One tiny cappuccino?","Go on then","After takeoff"],["Coffee for the flight?","Yes please","I need a nap"]],
+security:[["Where’s my watch?","In the tray","Ask the time"],["Another tray?","Grab one","Build a tower"],["Which queue?","Family lane","Flight crew"],["Where’s the buggy?","By the belt","Duty free"],["Can you hold 14 things?","Get a tray","Use my teeth"],["Boarding passes?","Open wallet","Show a selfie"],["Is that our bag?","Check the tag","It’s black"]],
+road:[["SOCK GONE!","Check the hood","Buy a shoe"],["I WANT KEYS!","Toy keys","House keys"],["UP! UP! UP!","Cuddle","Book a flight"],["My bear fell out!","Pick him up","Wish him luck"],["PHONE PLEASE!","Toy phone","Banking app"],["Where’s my other shoe?","Under the seat","Ask the shoe"],["WATER!","Sippy cup","Rain dance"],["I’m bored!","Play peekaboo","Tax podcast"]],
+home:[["Did you pack nappies?","Six of them","One. Be brave."],["Where are my glasses?","On your head","In the fridge"],["Who’s got the keys?","Me","The front door"],["Is the milk packed?","In the cooler","Still in the cow"],["Is that bag zipped?","Zip it","Gravity’s got it"],["Did you pack my shoes?","Both of them","Just the left"],["Where’s my phone?","You’re on it","Call a psychic"],['Straighteners off?','Checked twice','Probably'],['Where’s my passport?','Front pocket','In Vienna'],['Did we lock up?','Try the handle','Trust the cat']],
+car:[["Which pickup point?","Check the app","Any kerb"],["Can he fit the buggy?","Fold it","Tow it"],["Is that our driver?","Check his name","He looks fast"],["Which terminal?","Check the pass","The shiny one"],['Why not public transport?','Too many bags','Ask Theo'],['Is this our Uber?','Check the plate','Wave at cars'],['Did you tip him?','In the app','In buttons']],
+rail:[["Is it the express?","Check stops","It looks quick"],["Carriage number?","Read the ticket","The blue one"],["Where’s the lift?","Follow signs","Carry the train"],["Which track?","Check departures","Both look nice"],['Right platform?','Check the board','Follow a hat'],['Got the tickets?','On my phone','In the car']],
+bus:[["Exact change?","Coin pouch","Offer a sock"],["Bags underneath?","Keep passports","Chuck it all in"],["Is that our coach?","Check the sign","Trust the colour"],["Which bay?","Read the ticket","Follow a crowd"],['Is this our bus?','Check the route','Looks green'],['Where’s our stop?','Airport','Ask Theo']],
+baby:[["BIG PLANE!","Window seat","Explain lift"],["MY TEDDY!","Buggy basket","Page the pilot"],["Push the button?","Lift button","Fire alarm"],["I NEED A NAP!","Recline buggy","Espresso"],["More planes!","Find a window","Show a bus"],["My banana broke!","Two bananas!","Find glue"],['NAPPY DISASTER!','Change me','Duty free spray'],['Soother down!','Grab spare','Five-second rule'],['I’M HUNGRY!','Snack stash','Eat ticket'],['I WALK NOW!','Hold hands','Race me'],['Teddy!','Check buggy','Buy a bear']],
+gate:[["Did they call our names?","Hurry over","Wave back"],["Boarding group?","Read the pass","The loud one"],["Is that final call?","Move!","Order chips"],["What row are we?","Check the pass","Nearest exit"],["Did the gate change?","Check the board","Stay loyal"],["Are we all here?","Count to three","Ask the group chat"],['Time for the loo?','By the gate','Back upstairs'],['Which gate?','Check screens','Follow a pilot'],['Where’s Theo?','In the buggy','On LinkedIn']]
 }
 function feedbackLine(str){flash=str;ttl=1.55}
 function mood(delta){calm=Math.min(3,Math.max(0,calm+delta))}
+const poolsQ={},lastQ={}
+function drawQuestion(kind){
+let pool=poolsQ[kind]
+if(!pool?.length){
+pool=poolsQ[kind]=prompts[kind].slice()
+for(let i=pool.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+if(pool.at(-1)===lastQ[kind])pool.unshift(pool.pop())
+}
+return lastQ[kind]=pool.pop()
+}
 function ask(){
-mode='ask';qs.shift();let kind=stage===0?'home':stage===1?uber?'car':[0,1,4].includes(city)?'rail':'bus':['baby','coffee','gate'][roundQ++]
-let bank=prompts[kind],row=kind==='coffee'?[['Quick coffee?','Go for it','Keep running'],['Time for a latte?','Grab two','No time'],['Espresso stop?','Make it quick','Gate first']][Math.floor(Math.random()*3)]:bank[Math.floor(Math.random()*bank.length)]
-q=[kind==='baby'?'Theo':'Karin',...row,kind];answerTime=5;reverse=Math.random()<.5;showQ();tone(820)}
+mode='ask';let [,kind]=qs.shift()
+let row=drawQuestion(kind)
+q=[kind==='baby'||kind==='road'?'Theo':'Karin',...row,kind];answerTime=5;reverse=Math.random()<.5;showQ();tone(820)}
 function showQ(){
 panel('<small>'+q[0].toUpperCase()+'</small><strong>“'+q[1]+'”</strong><div class=row></div><i><b id=meter></b></i>')
 let a=p.querySelector('.row')
@@ -374,7 +388,7 @@ mode='takeoff';airTime=0;$('tip').textContent=$('stats').innerHTML='';$('pause')
 tone(392,.28);tone(523,.25,.16);tone(660,.4,.33)
 }
 function flight(){
-let a=Math.min(1,airTime/3.5),up=Math.max(0,(a-.38)/.62),g=ctx.createLinearGradient(0,0,0,H)
+let a=Math.min(1,airTime/4),up=Math.max(0,(a-.38)/.62),g=ctx.createLinearGradient(0,0,0,H)
 g.addColorStop(0,'#203575');g.addColorStop(.52,routes[city][4]);g.addColorStop(1,routes[city][5]);box(0,0,W,H,g)
 disc(W*.74,H*.38,Math.floor(H*.086),'#ffda8e')
 let base=H*(.69+.46*up**2),track=a*a*W*4
@@ -399,9 +413,9 @@ ctx.restore();let u=Math.max(29,Math.min(W-29,x));box(u-28,z-13*r-12,56,12,navy)
 
 function pace(){return (stage===0?1.36:stage===1?1.44:1.5)+Math.min(.38,leg*.06)}
 function update(dt){
-if(mode==='ride'){ride+=dt;if(ride>=2.6)section(2);return}
+if(mode==='ride'){ride+=dt;if(ride>=3.2)section(2);return}
 if(mode==='boarding'){elapsed+=dt;if(elapsed>time+.85)depart();return}
-if(mode==='takeoff'){airTime+=dt;if(airTime>=3.5){$('pause').style.visibility='visible';finish(true)}return}
+if(mode==='takeoff'){airTime+=dt;if(airTime>=4){$('pause').style.visibility='visible';finish(true)}return}
 if(mode==='serve'){phase+=dt;$('pin').style.left='calc('+position()*100+'% - 2px)';if(phase>=3.1)stopOrder();return}
 if(mode==='ask'){answerTime-=dt;$('meter').style.width=Math.max(0,answerTime*20)+'%';if(answerTime<=0)answer(false,true);return}
 if(mode!=='run')return
@@ -409,9 +423,9 @@ remaining=Math.max(0,remaining-dt);if(!remaining)action=''
 elapsed+=dt;ttl-=dt;settle();clock-=dt;bonus-=dt;inv-=dt;feedback-=dt
 let speed=pace(),step=dt*speed;d+=step*10;spawn-=step
 v-=3.25*dt;y+=v*dt;if(y<=0&&v<=0)y=v=jumps=0
-let vendorNear=items.some(a=>a.kind==='vendor'&&a.x>-.88&&a.x<2.2)
-let waiting=elapsed>=qs[0]
-if(spawn<=0&&!(waiting&&(vendorNear||deck[0]==='pass'))&&elapsed<time-(stage===2?3.8:1.65)&&(stage===2||deck.length)){if(!deck.length){let bag=['jump','duck','swerve','pass'];while(bag.length)deck.push(take(bag))}
+
+let waiting=qs.length>0&&elapsed>=qs[0][0]
+if(spawn<=0&&!waiting&&elapsed<time-(stage===2?3.8:1.65)&&(stage===2||deck.length)){if(!deck.length){let bag=['jump','duck','swerve','pass'];while(bag.length)deck.push(take(bag))}
 let move=deck.shift(),delay=1.9
 if(move==='grab')items.push({kind:'essential',move,x:delay,name:packed.shift()})
 else{
@@ -436,8 +450,8 @@ if(stage===0){choose();return}
 if(stage===1){mode='ride';ride=0;items=[];tone(540);tone(810,.2,.15);$('tip').textContent='Arriving at '+routes[city][0]+' • Tap to skip';return}
 mode="boarding";elapsed=time;return}
 if(waiting&&!items.some(a=>a.kind==='vendor'||(a.kind!=='voucher'&&!a.hit&&a.x>-.14&&a.x<1.4))&&y===0&&!action){ask();return}
-if(stage===2&&!foodDone&&elapsed>=18.9&&!items.some(a=>a.kind==='vendor')&&clock>time-elapsed+3-Math.min(2,Math.floor(stubs/3))){extras();return}
-$('stats').innerHTML=(stage===0?'HOME':stage===1?uber?'UBER':[0,1,4].includes(city)?'RAIL':'BUS':routes[city][1])+'　'+Math.ceil(clock)+'s　'+score+' pts<div class="calm">JOE '+['😱','😰','😬','😎'][calm]+' <span style="color:'+[red,red,gold,mint][calm]+'">'+'▰'.repeat(calm)+'▱'.repeat(3-calm)+'</span></div><i><b style="width:'+(elapsed+[0,6.5,17][stage])/38*100+'%"></b></i>'
+if(stage===2&&!foodDone&&elapsed>=21.9&&!items.some(a=>a.kind==='vendor')&&clock>time-elapsed+3-Math.min(2,Math.floor(stubs/3))){extras();return}
+$('stats').innerHTML=(stage===0?'HOME':stage===1?uber?'UBER':[0,1,4].includes(city)?'RAIL':'BUS':routes[city][1])+'　'+Math.ceil(clock)+'s　'+score+' pts<div class="calm">JOE '+['😱','😰','😬','😎'][calm]+' <span style="color:'+[red,red,gold,mint][calm]+'">'+'▰'.repeat(calm)+'▱'.repeat(3-calm)+'</span></div><i><b style="width:'+(elapsed+[0,8,20][stage])/44*100+'%"></b></i>'
 let next=items.find(a=>a.kind!=='voucher'&&!a.hit&&a.x>0),ready=next&&next.x/speed<.56
 for(let m in kinds)$(m).className=ready&&(next.move===m||m==='pass'&&next.move==='grab')?'ready':''
 let prompt=next&&next.x/speed<1.07?(ready?'NOW  ':'Next  ')+(next.move==='pass'?'← NO THANKS!':next.move==='grab'?'← GRAB '+next.name:next.move.toUpperCase()):feedback>0?notice:Math.ceil((time-elapsed)*10)+(stage===0?' m to door':stage===1?' m to pickup':' m to gate '+gates[city])
