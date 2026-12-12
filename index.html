@@ -14,6 +14,11 @@
 @media(max-height:545px){#moves{width:61%}#moves button{font-size:12px}#reward{top:19%}}
 .calm{font:700 12px monospace;letter-spacing:1px;margin-top:2px}#panel.card strong{font-size:clamp(20px,5.8vw,26px)}#panel.card .row button{padding:8px 4px;min-height:55px;font-size:15px}
 @media(max-height:545px){.calm{display:inline;margin-left:6px}#stats{font-size:12px}}
+@keyframes airportHint{0%,36%,100%{transform:translateX(0)}14%{transform:translateX(var(--step));color:#ffda68}25%{transform:translateX(0)}31%{transform:translateX(calc(var(--step) * .4))}}
+.airport-arrow{min-width:48px}
+.airport-arrow span{display:block;--step:5px}
+.airport-arrow:first-child span{--step:-5px}
+@media(prefers-reduced-motion:no-preference){.airport-arrow span{animation:airportHint 3.5s ease-in-out .45s infinite}}
 </style>
 <canvas id=c></canvas><div id=bar><button id=sound aria-label="Toggle sound"></button><div id=stats></div><button id=pause aria-label="How to play">?</button></div><div id=tip></div><div id=reward></div><div id=moves><button id=jump style="--ink:#ffca39"><span>↑</span>JUMP</button><button id=duck style="--ink:#6de3d1"><span>↓</span>DUCK</button><button id=swerve style="--ink:#ff9abe"><span>→</span>SWERVE</button><button id=pass style="--ink:#bfaaff"><span>←</span>NO THANKS!</button></div><div id=mission>Get Joe, Karin &amp; Theo to the airport!</div><div id=panel></div>
 <script>
@@ -265,7 +270,12 @@ function button(label,fn,cls=''){let b=document.createElement('button');b.textCo
 function panel(html,card=true){$('mission').hidden=mode!=='menu';p.className=card?'card':'';p.innerHTML=html}
 function menu(){mode='menu';$('pause').style.visibility='visible';$('pause').textContent='?';$('pause').ariaLabel='How to play';$('stats').innerHTML=$('tip').textContent='';let [name,code]=routes[city],twist=['Prater','London','Knock Shrine','Poolbeg','Grossmünster','Bunratty Castle'][city]
 panel('<small>CHOOSE YOUR AIRPORT</small><div class="row"><div><strong>'+name+'</strong><span style="color:#ffca39;font-size:13px">'+code+' · '+twist+'</span></div></div>',false)
-let row=p.querySelector('.row');row.prepend(button('❮',()=>move(-1)));row.append(button('❯',()=>move(1)));p.append(button('START  ▶',()=>start(true),'go'));p.insertAdjacentHTML('beforeend','<div id="note">BEST '+best+'　 ✈ '+stamps.length+'/6 AIRPORTS '+(stamps.includes(city)?' ✓':'')+'</div>')}
+let row=p.querySelector('.row');for(let direction of [-1,1]){
+let arrow=button('',()=>move(direction),'airport-arrow')
+arrow.setAttribute('aria-label',direction<0?'Previous airport':'Next airport')
+arrow.innerHTML=direction<0?'<span>❮</span>':'<span>❯</span>'
+if(direction<0)row.prepend(arrow);else row.append(arrow)
+}p.append(button('START  ▶',()=>start(true),'go'));p.insertAdjacentHTML('beforeend','<div id="note">BEST '+best+'　 ✈ '+stamps.length+'/6 AIRPORTS '+(stamps.includes(city)?' ✓':'')+'</div>')}
 function move(n){city=(city+n+6)%6;menu()}
 function help(){mode='help';panel('<small>FAMILY AIRPORT DASH</small><strong>Get all three aboard!</strong>Leave home, choose a ride and race to the gate.<br><br>↑ Tap to jump bags. Double tap for height.<br>↓ Duck under low signs.<br>→ Swerve around tall obstacles.<br>← Say “No thanks!” to free samples.<br><br>Swipe, use the buttons or press arrow keys. Move when the button lights up.<br><br>Crashes cost 3 seconds. Every five stars add 1 second. Good calls calm Joe. Crashes stress him out.<br><br>Catch the next flight to keep your score climbing.');p.append(button('GOT IT',menu,'go'))}
 function toggle(){if(mode==='menu')return help();if(mode==='help')return menu();if(mode==='pause')return resume();if(mode!=='run'&&mode!=='ask'&&mode!=='ride')return;prev=mode;mode='pause';panel('<small>'+routes[city][1]+' • FLIGHT '+(leg+1)+'</small><strong>Snack break</strong>');p.append(button('RESUME',resume,'go'),button('Quit to airports',menu))}
