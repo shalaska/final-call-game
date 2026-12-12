@@ -7,11 +7,13 @@
 #moves button.ready{background:var(--ink);color:#171735;transform:translateY(-4px)}
 #tip{bottom:calc(max(12px,env(safe-area-inset-bottom)) + clamp(48px,9vh,76px) + 9px);font-size:clamp(12px,3.7vw,17px);line-height:1.3}
 @media(max-height:545px){#moves{bottom:7px;width:58%;left:69%}#tip{width:40%;bottom:14px;font-size:11px}}
-#mission{position:absolute;top:37.5%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#191735;color:#fff3cd;border-bottom:3px solid #ffca39;padding:.36em .75em;font:800 min(4.55vw,3.3vh,23px)/1.12 Arial,sans-serif;pointer-events:none}
+#mission{position:absolute;top:24.7%;left:50%;transform:translate(-50%,-50%);white-space:nowrap;background:#191735;color:#fff3cd;border-bottom:3px solid #ffca39;padding:.36em .75em;font:800 min(4.55vw,3.3vh,23px)/1.12 Arial,sans-serif;pointer-events:none}
 #moves{width:min(96%,550px);gap:5px}#moves button{font-size:clamp(11px,3.2vw,16px);line-height:1.15;letter-spacing:-.3px}
 #moves button span{display:block;font-size:1.4em}
 #reward{position:absolute;top:14%;width:100%;color:#fff7c8;font-size:clamp(14px,4vw,20px);text-shadow:1px 2px 1px #161430;pointer-events:none}
 @media(max-height:545px){#moves{width:61%}#moves button{font-size:12px}#reward{top:19%}}
+.calm{font:700 12px monospace;letter-spacing:1px;margin-top:2px}#panel.card strong{font-size:clamp(20px,5.8vw,26px)}#panel.card .row button{padding:8px 4px;min-height:55px;font-size:15px}
+@media(max-height:545px){.calm{display:inline;margin-left:6px}#stats{font-size:12px}}
 </style>
 <canvas id=c></canvas><div id=bar><button id=sound aria-label="Toggle sound"></button><div id=stats></div><button id=pause aria-label="How to play">?</button></div><div id=tip></div><div id=reward></div><div id=moves><button id=jump style="--ink:#ffca39"><span>↑</span>JUMP</button><button id=duck style="--ink:#6de3d1"><span>↓</span>DUCK</button><button id=swerve style="--ink:#ff9abe"><span>→</span>SWERVE</button><button id=pass style="--ink:#bfaaff"><span>←</span>NO THANKS!</button></div><div id=mission>Get Joe, Karin &amp; Theo to the airport!</div><div id=panel></div>
 <script>
@@ -27,7 +29,7 @@ function disc(x,y,r,col){for(let i=-r;i<=r;i++){let a=Math.round(Math.sqrt(r*r-i
 const font={F:'fe8080f8808080',I:'fe3838383838fe',N:'c0e0f0d8ccc6c6',A:'7cc6c6fec6c6c6',L:'c0c0c0c0c0c0fe',C:'7ec0c0c0c0c07e','!':'38383838380038'}
 font.F='fec0c0fcc0c0c0';font.N='c6e6f6fedec ec6'.replace(' ','')
 function title(){
-let u=Math.min(W/50,H/74),base=Math.round(H*.103)
+let u=Math.min(W/57,H/110),base=Math.round(H*.066)
 ;['FINAL','CALL!'].forEach((word,k)=>{
 let dots=[];[...word].forEach((ch,j)=>{for(let a=0;a<7;a++)for(let b=0;b<7;b++)if(parseInt(font[ch].slice(2*a,2*a+2),16)&128>>b)dots.push([W/2+(j*9+b-21.5+(6-a)*.17+(k?1:0))*u,base+(a+k*9)*u])})
 for(let [pad,dy,col] of [[.6,1,navy],[.55,0,navy],[0,.65,k?'#d64b35':'#9084bc'],[0,0,k?gold:'#fff9e3']])for(let [x,z] of dots)box(x-pad*u,z+(dy-pad)*u,u*(1+2*pad),u*(1+2*pad),col)
@@ -45,7 +47,7 @@ const course=[
 {jump:['puddle','works'],duck:['boom','awning'],swerve:['taxi','bin']}]
 function choose(){
 mode='choose';$('tip').textContent='';$('pause').style.visibility='hidden'
-panel('<small>OUT THE DOOR • '+Math.ceil(clock)+'s LEFT</small><strong>How to '+routes[city][0]+'?</strong>Public transport means crowds and ticket machines. Uber means roadworks and traffic.')
+panel('<small>OUT THE DOOR • '+Math.ceil(clock)+'s LEFT</small><strong>How to '+routes[city][0]+'?</strong>Crowds or traffic?')
 p.append(button('1 · '+transit[city]+'   +250 pts',()=>pick(false),'go'),button('2 · Uber   +3 seconds',()=>pick(true)))
 p.insertAdjacentHTML('beforeend','<small>Clock paused</small>')
 }
@@ -55,7 +57,7 @@ stage=n;mode='run';panel('',false);$('pause').style.visibility='visible'
 action='';touch=null;d=y=v=jumps=inv=elapsed=remaining=0;items=[];particles=[];pools={}
 time=[6.5,10.5,21][n];spawn=[.48,.36,.5][n];bonus=0;$('pass').style.display=n===2?'block':'none'
 deck=n===0?['jump','duck','swerve']:n===1?(uber?['swerve','jump','duck','jump','swerve','duck']:['duck','swerve','jump','swerve','duck','jump']):['jump','swerve','pass','duck','jump','pass','swerve','duck','pass']
-qs=[[],[4],[2.25,9.5,16.5]][n];notice=['Get past Theo’s toys!',uber?'Find your Uber!':'Catch the '+transit[city]+'!','← No thanks! for samples'][n];feedback=1.45;tone(640,.13)
+qs=[[1.95],[4],[2.25,9.5,16.5]][n];notice=['Get past Theo’s toys!',uber?'Find your Uber!':'Catch the '+transit[city]+'!','← No thanks! for samples'][n];feedback=1.45;tone(640,.13)
 }
 function scenery(){
 let s=d*5,b=F-18,home=stage===0
@@ -194,49 +196,115 @@ const buggy=['........xx','.......xyyx','......xssssx','.....xsssxssx','.....xss
 function family(x,z,scale,air,low=0){
 ctx.save();ctx.translate(Math.round(x),Math.round(z));ctx.scale(scale,scale)
 let step=Math.floor(t*12)%4
-for(let i of [0,1]){let a=i?-7:-24,b=low?5*low:air?-1:step%2?-1:0;for(let side of [-1,1]){let end=side*(air?5:[5,1,-5,-1][step]);line(a+4,-7+b,a+4+end,-2-(side*end<0?1:0),'#262040',3);box(a+4+end,-2-(end<0?1:0),4,2,cream)}sprite(i?joe:karin,a+Math.round(2*low),-21+Math.round(b))}
-line(-26,-9,-22,-12,navy);box(-32,-9,8,8,navy);box(-31,-8,6,6,gold);box(-29,-8,1,6,'#cc6531');disc(-30,-1,1,navy);disc(-26,-1,1,navy)
+for(let i of [0,1]){if(!i&&away&&mode!=='menu'&&mode!=='help')continue;let a=i?-7:-24,b=low?5*low:air?-1:step%2?-1:0;for(let side of [-1,1]){let end=side*(air?5:[5,1,-5,-1][step]);line(a+4,-7+b,a+4+end,-2-(side*end<0?1:0),'#262040',3);box(a+4+end,-2-(end<0?1:0),4,2,cream)}sprite(i?joe:karin,a+Math.round(2*low),-21+Math.round(b))
+if(i&&calm<3&&mode==='run'){let h=-21+Math.round(b),u=a+Math.round(2*low);box(u+6,h+3,3,1,navy);if(calm<2){box(u+8,h+7,2,1,navy);box(u+3,h+5,1,2,mint)}if(!calm){box(u+6,h+6,3,2,red);label('!!',u+6,h-4,6,gold)}}}
+if(!away||mode==="menu"||mode==="help"){line(-26,-9,-22,-12,navy);box(-32,-9,8,8,navy);box(-31,-8,6,6,gold);box(-29,-8,1,6,'#cc6531');disc(-30,-1,1,navy);disc(-26,-1,1,navy)}
 sprite(buggy,2,-15);for(let i of [7,13]){disc(i,-2,2,navy);disc(i,-2,1,'#aba1bd')}ctx.restore()}
-const questions=[
-['Karin','Where are the passports?','Front pocket','Vienna, I think'],
-['Theo','My soother went under a seat!','Spare soother','Explain gravity'],
-['Karin','Boarding pass. Battery at 1%.','Screenshot + charge','Watch a reel'],
-['Theo','MORE TOAST!','Emergency toast','A firm handshake'],
-['Karin','Did you pack my shoes?','Both pairs','One of each'],
-['Theo','I need a fresh nappy. Now.','Changing room','Duty free perfume'],
-['Karin','Do we have time for a coffee?','To go!','Sit-down brunch'],
-['Theo','I want to WALK!','Hold my hand','Give me the keys'],
-['Karin','Where did we park the car?','Photo of row C','Somewhere in Europe'],
-['Theo','I threw my teddy!','Catch it','File a report'],
-['Karin','Is this the right terminal?','Check the board','Follow that man'],
-['Theo','I am tired but also FURIOUS.','Cuddle','Bagpipes'],
-['Karin','How heavy is this bag?','Weigh it','Act casual'],
-['Theo','Daddy, phone?','Toy phone','Unlocked banking app'],
-['Karin','Have we forgotten anything?','Count the kids','Buy another bag'],
-['Theo','Who left me in charge of snacks?','Share the crackers','Eat the tickets']]
+function postcard(){
+const colors=[['#433689','#ff8372','#ffde91'],['#353668','#b3769b','#ffb876'],['#2374a3','#76cfca','#feeea0'],['#292960','#ae5583','#ffac61'],['#244790','#6ac5ee','#ffefd2'],['#334477','#f88164','#ffdb82']][city]
+let g=ctx.createLinearGradient(0,0,0,F)
+colors.forEach((c,i)=>g.addColorStop(i*.5,c))
+box(0,0,W,F,g);box(0,F,W,H,navy)
+let k=Math.min(W/180,F/178),w=Math.ceil(W/k/2)+3
+ctx.save();ctx.translate(Math.round(W/2),F);ctx.scale(k,k)
+let dark='#282343',mid='#484168',light='#ffeab3'
+disc(13,-53,17,light)
+for(let j=0;j<35;j++){let x=(j*91+t*2+w*2)%(2*w)-w,z=-72+j*37%42;box(x,z,7+j%12,1,'#ffe6d768');box(x+3,z-2,6,2,'#fff3de45')}
+for(let i=-w;i<w;i++){
+let h=city===4?32+Math.abs((i+207)%80-40):20+7*Math.sin(i*.09)+6*Math.cos(i*.12)
+box(i,-h,1,h,city===2?'#4b9875':city===4?'#526caa':'#966585')
+if(city===4&&h>54)box(i,-h,1,h-51+4*Math.cos(i*.71),cream)}
+function ring(x,z,r,c){for(let a=0;a<6.3;a+=.025)box(x+r*Math.cos(a),z+r*Math.sin(a),1,1,c)}
+function roof(x,z,r,h,c){for(let j=0;j<h;j++)box(x-r*j/h,z-h+j,1+2*r*j/h,1,c)}
+function water(y){box(-w,y,w*2,-y,'#356284');for(let i=0;i<80;i++)box(((i*57+t*4)%(w*2))-w,y+1+i*23%Math.abs(y),2+i%11,1,i%3?'#75adbd':gold)}
+function cityscape(){for(let j=-w;j<w;j+=11){let h=13+Math.floor(Math.abs(Math.sin(j*12))*15);box(j,-h,10,h,mid);for(let i=0;i<3;i++)box(j+2+3*i,-h+4,1,3,gold)}}
+if(city===0){
+cityscape()
+for(let x of [-70,2]){box(x-6,-42,13,34,dark);roof(x,-42,7,29,'#294859');box(x,-75,1,8,dark);box(x-2,-38,4,9,gold)}
+let x=49,z=-40
+for(let f of [-1,1])line(x,z,x+f*15,-5,dark,3)
+for(let r of [25,28])ring(x,z,r,dark)
+for(let j=0;j<15;j++){let a=j*6.283/15+t*.14,u=x+Math.cos(a)*27,v=z+Math.sin(a)*27;line(x,z,u,v,mid);box(u-4,v-3,8,7,dark);box(u-3,v-2,6,5,'#df3835');box(u-2,v-1,4,2,light)}
+disc(x,z,4,dark);disc(x,z,2,gold)
+}else if(city===1){
+cityscape()
+for(let x of [-69,-32,5,42]){box(x,-28,4,27,cream);for(let a of [-17,17])line(x+1,-23,x+a,-41,cream,2);roof(x,-35,20,7,dark)}
+box(54,-50,16,49,'#a16344');for(let x of [55,59,64,68])box(x,-47,1,41,gold)
+box(52,-56,20,18,dark);disc(62,-47,7,light);line(62,-47,62,-52,navy);line(62,-47,66,-45,navy)
+roof(62,-56,10,19,dark);box(62,-80,1,9,navy)
+let x=(t*12+2*w)%(2*w+50)-w-46;box(x,-20,43,16,'#de3445');for(let i=0;i<6;i++)for(let j of [-18,-11])box(x+2+i*7,j,5,4,navy);for(let i of [8,35])disc(x+i,-4,3,navy)
+}else if(city===2){
+for(let i=-w;i<w;i++){let h=26+9*Math.sin(i*.055);box(i,-h,1,h,'#286759');let b=14+5*Math.sin(i*.14);box(i,-b,1,b,'#76b94f')}
+box(24,-47,55,27,'#e7ddd1');roof(51,-47,31,10,'#2c5864')
+for(let i=27;i<78;i+=7)box(i,-42,4,20,'#336577')
+box(51,-70,6,47,cream);roof(54,-69,4,6,mid);box(54,-80,1,9,dark);box(51,-77,7,1,dark)
+for(let i of [12,38,70]){let y=-15+Math.round(Math.sin(i)*3);box(i-3,y,1,6,navy);box(i+3,y,1,6,navy);disc(i,y,5,cream);disc(i+4,y-1,3,dark)}
+}else if(city===3){
+cityscape();for(let x of [48,65]){let h=x===48?73:67;box(x,-h,7,h,'#e65240');for(let i=7;i<50;i+=15)box(x,-h+i,7,7,cream);box(x,-h,7,2,dark)}
+water(-23)
+for(let i=-15;i<=84;i++){let y=-21-14*Math.sin((i+15)*Math.PI/99);box(i,y,1,4,light);if(i%4===0)box(i,y-6,1,7,cream);box(i,y-6,1,1,cream)}
+for(let i of [5,35,65]){box(i,-48,1,15,dark);disc(i,-49,2,gold)}
+}else if(city===4){
+water(-23)
+for(let x of [33,53]){box(x,-51,12,35,'#d0aea0');roof(x+6,-51,8,10,mid);disc(x+6,-60,4,mid);box(x+6,-70,1,10,mid);box(x+4,-48,4,9,mid)}
+box(43,-37,11,22,'#d1bcb0');box(71,-50,1,36,dark);box(72,-50,16,16,red);box(78,-47,4,10,cream);box(75,-44,10,4,cream)
+let x=w-((t*17)%(2*w+84));box(x,-16,80,12,red);for(let j=0;j<10;j++)box(x+2+j*8,-14,6,5,navy);box(x,-7,80,2,cream)
+}else{
+water(-20)
+for(let x of [18,62,31,49]){let y=x===18||x===62?-63:-52;box(x,y,17,-y-15,'#957066');box(x,y,4,-y-15,'#664d57');for(let j=0;j<4;j++)box(x+j*5,y-4,3,5,'#957066');for(let h=y+6;h<-20;h+=11)box(x+8,h,3,6,h%2?gold:navy)}
+box(41,-29,12,14,dark);disc(47,-29,6,dark);box(9,-15,79,4,'#34544a')}
+plane(((t*10+w-18)%(2*w+50))-w-45,-Math.max(87,F/k*.41)+2*Math.sin(t))
+box(-w,-4,2*w,5,dark);box(-w,-4,2*w,1,gold)
+ctx.restore()
+}
 function tone(f,l=.09,delay=0){if(!audio||!on)return;let o=audio.createOscillator(),g=audio.createGain(),a=audio.currentTime+delay;o.type='square';o.frequency.value=f;o.connect(g);g.connect(audio.destination);g.gain.setValueAtTime(.035,a);g.gain.exponentialRampToValueAtTime(.0001,a+l);o.start(a);o.stop(a+l)}
 function startAudio(){try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch{}}
 function icon(){$('sound').innerHTML='<svg width="23" height="23" viewBox="0 0 24 24" fill="white"><path d="M2 9H6L12 4V20L6 15H2Z"/><path stroke="white" stroke-width="2" fill="none" d="'+(on?'M15 8Q19 12 15 16 M18 5Q25 12 18 19':'M15 9L22 16M22 9L15 16')+'"/></svg>'}
 icon();$('sound').onclick=()=>{startAudio();on=!on;icon();tone(700)}
 function button(label,fn,cls=''){let b=document.createElement('button');b.textContent=label;b.className=cls;b.onclick=()=>{startAudio();tone(460);fn()};return b}
 function panel(html,card=true){$('mission').hidden=mode!=='menu';p.className=card?'card':'';p.innerHTML=html}
-function menu(){mode='menu';$('pause').style.visibility='visible';$('pause').textContent='?';$('pause').ariaLabel='How to play';$('stats').innerHTML=$('tip').textContent='';let [name,code]=routes[city],twist=sights[city]
+function menu(){mode='menu';$('pause').style.visibility='visible';$('pause').textContent='?';$('pause').ariaLabel='How to play';$('stats').innerHTML=$('tip').textContent='';let [name,code]=routes[city],twist=['Prater','London','Knock Shrine','Poolbeg','Grossmünster','Bunratty Castle'][city]
 panel('<small>CHOOSE YOUR AIRPORT</small><div class="row"><div><strong>'+name+'</strong><span style="color:#ffca39;font-size:13px">'+code+' · '+twist+'</span></div></div>',false)
 let row=p.querySelector('.row');row.prepend(button('❮',()=>move(-1)));row.append(button('❯',()=>move(1)));p.append(button('START  ▶',()=>start(true),'go'));p.insertAdjacentHTML('beforeend','<div id="note">BEST '+best+'　 ✈ '+stamps.length+'/6 AIRPORTS '+(stamps.includes(city)?' ✓':'')+'</div>')}
 function move(n){city=(city+n+6)%6;menu()}
-function help(){mode='help';panel('<small>FAMILY AIRPORT DASH</small><strong>Get all three aboard!</strong>Leave home, choose a ride and race to the gate.<br><br>↑ Tap to jump bags. Double tap for height.<br>↓ Duck under low signs.<br>→ Swerve around tall obstacles.<br>← Say “No thanks!” to free samples.<br><br>Swipe, use the buttons or press arrow keys. Move when the button lights up.<br><br>Crashes cost 3 seconds. Every five stars add 1 second. Answer quickly to earn extra time.<br><br>Catch the next flight to keep your score climbing.');p.append(button('GOT IT',menu,'go'))}
+function help(){mode='help';panel('<small>FAMILY AIRPORT DASH</small><strong>Get all three aboard!</strong>Leave home, choose a ride and race to the gate.<br><br>↑ Tap to jump bags. Double tap for height.<br>↓ Duck under low signs.<br>→ Swerve around tall obstacles.<br>← Say “No thanks!” to free samples.<br><br>Swipe, use the buttons or press arrow keys. Move when the button lights up.<br><br>Crashes cost 3 seconds. Every five stars add 1 second. Good calls calm Joe. Crashes stress him out.<br><br>Catch the next flight to keep your score climbing.');p.append(button('GOT IT',menu,'go'))}
 function toggle(){if(mode==='menu')return help();if(mode==='help')return menu();if(mode==='pause')return resume();if(mode!=='run'&&mode!=='ask'&&mode!=='ride')return;prev=mode;mode='pause';panel('<small>'+routes[city][1]+' • FLIGHT '+(leg+1)+'</small><strong>Snack break</strong>');p.append(button('RESUME',resume,'go'),button('Quit to airports',menu))}
 function resume(){mode=prev;if(mode==='ask')showQ();else panel('',false)}
 $('pause').onclick=toggle;document.addEventListener('visibilitychange',()=>{if(document.hidden&&['run','ask','ride'].includes(mode))toggle()})
 function start(fresh){if(fresh){score=leg=0}else{leg++;city=(city+1)%6}
-mode='run';panel('',false);$('pause').textContent='Ⅱ';$('pause').ariaLabel='Pause';action='';remaining=0;deck=['jump','duck','swerve'];pools={};d=y=v=jumps=inv=stars=elapsed=combo=0;bonus=0;items=[];particles=[];spawn=1.6;time=30;clock=42;qs=[0,1,2,3];notice='Get past Theo’s toys!';feedback=1.2;let used=new Set;quiz=qs.map((_,i)=>{let n;do{n=Math.floor(Math.random()*8)*2+i%2}while(used.has(n));used.add(n);return questions[n]});section(0);if(fresh){
+mode='run';panel('',false);$('pause').textContent='Ⅱ';$('pause').ariaLabel='Pause';action='';remaining=0;deck=['jump','duck','swerve'];pools={};d=y=v=jumps=inv=stars=elapsed=combo=0;bonus=0;items=[];particles=[];spawn=1.6;time=30;clock=42;calm=3;roundQ=0;errand=flash='';away=false;ttl=0;section(0);if(fresh){
 mode='intro';$('pause').style.visibility='hidden';$('stats').innerHTML=$('tip').textContent=''
-panel('<small>HOME • 42 SECONDS TO BOARD</small><strong>“I’m ready!”</strong>Karin said that 20 minutes ago. Theo has emptied his toy box across the hall.<br><br>Joe, get everyone to the front door. Then choose a ride to '+routes[city][0]+' Airport.<br><br><small>MOVE WHEN THE BUTTON LIGHTS UP</small>')
+panel('<small>HOME • 42 SECONDS TO BOARD</small><strong>“I’m ready!”</strong>Karin, 20 minutes ago.<br>Dodge Theo’s toys. Get to '+routes[city][0]+' Airport.<br><small>MOVE WHEN A BUTTON LIGHTS UP</small>')
 p.append(button('RUN TO THE DOOR ▶',()=>section(0),'go'))}}
 let q,answerTime,reverse
-function ask(){mode='ask';q=quiz.shift();qs.shift();answerTime=5;reverse=Math.random()<.5;showQ();tone(820)}
-function showQ(){panel('<small>'+q[0].toUpperCase()+(q[0]=='Karin'?' • QUESTION '+((leg*2)%100+(stage===1?1:2))+' OF 100':' • BABY SOS')+'</small><strong>“'+q[1]+'”</strong><div class=row></div><i><b id=meter></b></i>');let a=p.querySelector('.row');for(let j=0;j<2;j++){let ok=!!j===reverse;a.append(button(q[ok?2:3],()=>answer(ok),''))}}
-function answer(ok){if(mode!=='ask')return;mode='run';panel('',false);clock+=ok?2:-2;score+=ok?100:0;msg(ok?'Crisis averted! +2s':'Family meeting! −2s');tone(ok?900:135,.2)}
+let calm=3,errand='',due=0,away=false,flash='',ttl=0,roundQ=0
+const prompts={
+home:[['Straighteners off?','Checked twice','Probably'],['Where’s my passport?','Front pocket','In Vienna'],['Did we lock up?','Try the handle','Trust the cat']],
+car:[['Why not the train?','Too many bags','Ask Theo'],['Is this our Uber?','Check the plate','Wave at cars'],['Did you tip him?','In the app','With toast']],
+rail:[['Right platform?','Check the board','Follow a hat'],['Got the tickets?','On my phone','In the car']],
+bus:[['Is this our bus?','Check the route','Looks green'],['Where’s our stop?','Airport','Ask Theo']],
+baby:[['NAPPY DISASTER!','Change me','Duty free spray'],['Soother down!','Grab spare','Five-second rule'],['MORE TOAST!','Snack stash','Eat ticket'],['I WALK NOW!','Hold hands','Race me'],['Teddy!','Check buggy','Buy a bear']],
+gate:[['Time for the loo?','By the gate','Back upstairs'],['Which gate?','Check screens','Follow a pilot'],['Where’s Theo?','In the buggy','On LinkedIn']]
+}
+function feedbackLine(str){flash=str;ttl=1.55}
+function mood(delta){calm=Math.min(3,Math.max(0,calm+delta))}
+function ask(){
+mode='ask';qs.shift();let kind=stage===0?'home':stage===1?uber?'car':[0,1,4].includes(city)?'rail':'bus':['baby','coffee','gate'][roundQ++]
+let bank=prompts[kind],row=kind==='coffee'?[['Quick coffee?','Go for it','Keep running'],['Time for a latte?','Grab two','No time'],['Espresso stop?','Make it quick','Gate first']][Math.floor(Math.random()*3)]:bank[Math.floor(Math.random()*bank.length)]
+q=[kind==='baby'?'Theo':'Karin',...row,kind];answerTime=5;reverse=Math.random()<.5;showQ();tone(820)}
+function showQ(){
+panel('<small>'+q[0].toUpperCase()+'</small><strong>“'+q[1]+'”</strong><div class=row></div><i><b id=meter></b></i>')
+let a=p.querySelector('.row')
+for(let j=0;j<2;j++){let yes=!!j===reverse;a.append(button(q[yes?2:3],()=>answer(yes)))}}
+function answer(ok,timeout=false){
+if(mode!=='ask')return;mode='run';panel('',false)
+if(q[4]==='coffee'&&!timeout){errand=ok?'coffee':'follow';away=ok;due=elapsed+2.7;feedbackLine(ok?'Karin’s on a coffee run':'“Are you sure?”');tone(620);return}
+clock+=ok?2:-2;score+=ok?100:0;mood(ok?1:-1);feedbackLine(ok?'Sorted! +2s':timeout?'Too slow! −2s':'Family meeting! −2s');tone(ok?900:135,.2)}
+function settle(){
+if(!errand||elapsed<due)return
+if(errand==='coffee'){clock-=2;mood(2);feedbackLine('Coffee! −2s · Joe perks up')}
+else{mood(-1);score+=100;feedbackLine('“Not even a tea?” +100')}
+errand='';away=false}
 function msg(n){notice=n;feedback=1.45}
 let action='',remaining=0,deck=[],pools={},touch
 const kinds={jump:['cone','bag','cart','belt','ski','bucket','spill','robot'],duck:['shutter','banner','pole'],swerve:['tower','kiosk','cleaner','plant'],pass:['vendor']}
@@ -268,10 +336,10 @@ function pace(){return (stage===0?1.36:stage===1?1.44:1.5)+Math.min(.38,leg*.06)
 function update(dt){
 if(mode==='ride'){ride+=dt;if(ride>=2.6)section(2);return}
 if(mode==='boarding'){elapsed+=dt;if(elapsed>time+.85)finish(true);return}
-if(mode==='ask'){answerTime-=dt;$('meter').style.width=Math.max(0,answerTime*20)+'%';if(answerTime<=0)answer(false);return}
+if(mode==='ask'){answerTime-=dt;$('meter').style.width=Math.max(0,answerTime*20)+'%';if(answerTime<=0)answer(false,true);return}
 if(mode!=='run')return
 remaining=Math.max(0,remaining-dt);if(!remaining)action=''
-elapsed+=dt;clock-=dt;bonus-=dt;inv-=dt;feedback-=dt
+elapsed+=dt;ttl-=dt;settle();clock-=dt;bonus-=dt;inv-=dt;feedback-=dt
 let speed=pace(),step=dt*speed;d+=step*10;spawn-=step
 v-=3.25*dt;y+=v*dt;if(y<=0)y=v=jumps=0
 if(spawn<=0&&elapsed<time-(stage===2?2.9:2.1)&&(stage===2||deck.length)){if(!deck.length){let bag=['jump','duck','swerve','pass'];while(bag.length)deck.push(take(bag))}
@@ -286,8 +354,8 @@ if(a.declined){a.x+=step*1.85;continue}
 a.x-=step;if(a.hit)continue
 if(a.move==='pass'&&action==='pass'&&a.x<=.74&&a.x>-.1){
 a.hit=a.declined=true;score+=100;combo++;msg('No thanks! +100');tone(1030,.14);continue}
-if(a.kind==='star'){if(Math.abs(a.x)<.13&&(a.move==='jump'?Math.abs(y+.055-a.h)<.089:action===a.move)){a.hit=true;score+=25;stars++;tone(840+stars*65);if(stars>=5){stars=0;clock+=1;bonus=1;tone(1400,.13,.08)}for(let i=0;i<6;i++)particles.push({x:a.x,h:a.h,v:Math.random()-.4,l:.3})}}
-else if(Math.abs(a.x)<.105&&(a.move==='jump'?y<a.h-.012:action!==a.move)&&inv<=0){inv=.72;a.hit=true;combo=0;clock-=3;bonus=0;msg(a.move==='pass'?'Stuck sampling! −3s':'Missed '+a.move+'! −3s');tone(105,.22)}
+if(a.kind==='star'){if(Math.abs(a.x)<.13&&(a.move==='jump'?Math.abs(y+.055-a.h)<.089:action===a.move)){a.hit=true;score+=25;stars++;tone(840+stars*65);if(stars>=5){stars=0;clock+=1;bonus=1;mood(1);tone(1400,.13,.08)}for(let i=0;i<6;i++)particles.push({x:a.x,h:a.h,v:Math.random()-.4,l:.3})}}
+else if(Math.abs(a.x)<.105&&(a.move==='jump'?y<a.h-.012:action!==a.move)&&inv<=0){inv=.72;a.hit=true;combo=0;ttl=0;mood(-1);clock-=3;bonus=0;msg(a.move==='pass'?'Stuck sampling! −3s':'Missed '+a.move+'! −3s');tone(105,.22)}
 else if(a.x<-.14){a.hit=true;score+=10*Math.min(5,++combo)}}
 items=items.filter(a=>a.x>-.9&&a.x<2.2);particles=particles.filter(a=>(a.x-=step*.4,a.h+=a.v*dt,a.l-=dt,a.l>0))
 if(clock<=0)return finish(false);if(elapsed>=time){
@@ -295,7 +363,7 @@ if(stage===0){choose();return}
 if(stage===1){mode='ride';ride=0;items=[];tone(540);tone(810,.2,.15);$('tip').textContent='Arriving at '+routes[city][0]+' • Tap to skip';return}
 mode="boarding";elapsed=time;return}
 if(elapsed>=qs[0]&&y===0&&!action&&!items.some(a=>a.kind!=='star'&&!a.hit&&a.x>-.14&&a.x<1.24))ask()
-$('stats').innerHTML=(stage===0?'HOME':stage===1?uber?'UBER':[0,1,4].includes(city)?'RAIL':'BUS':routes[city][1])+'　'+Math.ceil(clock)+'s　'+score+' pts<i><b style="width:'+(elapsed+[0,6.5,17][stage])/38*100+'%"></b></i>'
+$('stats').innerHTML=(stage===0?'HOME':stage===1?uber?'UBER':[0,1,4].includes(city)?'RAIL':'BUS':routes[city][1])+'　'+Math.ceil(clock)+'s　'+score+' pts<div class="calm">JOE '+['😱','😰','😬','😎'][calm]+' <span style="color:'+[red,red,gold,mint][calm]+'">'+'▰'.repeat(calm)+'▱'.repeat(3-calm)+'</span></div><i><b style="width:'+(elapsed+[0,6.5,17][stage])/38*100+'%"></b></i>'
 let next=items.find(a=>a.kind!=='star'&&!a.hit&&a.x>0),ready=next&&next.x/speed<.56
 for(let m in kinds)$(m).className=ready&&next.move===m?'ready':''
 let prompt=next&&next.x/speed<1.07?(ready?'NOW  ':'Next  ')+(next.move==='pass'?'← NO THANKS!':next.move.toUpperCase()):feedback>0?notice:Math.ceil((time-elapsed)*10)+(stage===0?' m to door':stage===1?' m to pickup':' m to gate '+gates[city])
@@ -342,9 +410,9 @@ else if(k==='bucket'){line(0,-5,5,-16,navy,2);box(-6,-9,12,9,gold);box(-7,-10,14
 else{box(-3,-14,6,5,navy);box(-2,-13,4,3,cream);box(-6,-10,12,10,navy);box(-5,-9,10,8,red);box(-3,-9,1,8,cream);box(2,-9,1,8,cream)}ctx.restore()}
 let last=0
 function frame(now){let dt=Math.min(.04,(now-last)/1000);last=now;$('moves').style.display=mode==='run'?'flex':'none';if(!['pause','ask','end','choose','intro'].includes(mode))t+=dt;update(dt);$('moves').style.display=mode==='run'?'flex':'none'
-$('reward').textContent=mode==='run'?(bonus>0?'★ FIVE STARS! +1 SECOND':feedback>0&&notice.includes('−3s')?notice:''):'';let home=mode==='menu'||mode==='help';F=Math.round(H*(home?.57:innerHeight<546?.72:.70));if(mode==='ride'||mode==='pause'&&prev==='ride'){landmark();requestAnimationFrame(frame);return}
-if(home||stage===2)hall(home);else scenery()
-if(home){title();family(W/2+H*.05,F,Math.min(H/143,W/76),false)}
+$('reward').textContent=mode==='run'?(ttl>0?flash:bonus>0?'★ FIVE STARS! +1 SECOND':feedback>0&&notice.includes('−3s')?notice:''):'';let home=mode==='menu'||mode==='help';F=Math.round(H*(home?.57:innerHeight<546?.72:.70));if(mode==='ride'||mode==='pause'&&prev==='ride'){landmark();requestAnimationFrame(frame);return}
+if(home)postcard();else if(stage===2)hall(false);else scenery()
+if(home){title();family(W/2-Math.min(W/180,F/178)*26,F-2,Math.min(H/150,W/98),false)}
 else{let span=Math.min(W,H*1.45),r=Math.min(H/170,span/128),x=(W-span)/2+span*.26,X=a=>x+a*span*.42
 let lean=Math.max(0,Math.min(1,(.88-remaining)*9,remaining*9)),offset=action==='swerve'?lean*H*.085:0
 function drawItem(a){
@@ -373,3 +441,4 @@ for(let a of items)if(a.kind!=='star'&&(a.move==='duck'||offset&&a.move==='swerv
 requestAnimationFrame(frame)}
 menu();requestAnimationFrame(frame)
 </script></html>
+
